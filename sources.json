@@ -1,3 +1,4 @@
+
 {
   "channels": [
     {
@@ -11,9 +12,10 @@
     }
   ],
   "playlists": [
-  {
-    "name": "Nexonic Russia",
-    "url": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ru.m3u",
-    "authorized": false
-  }
-]
+    {
+      "name": "Nexonic Russia",
+      "url": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ru.m3u",
+      "authorized": false
+    }
+  ]
+}
