@@ -1,3 +1,35 @@
+import json, subprocess, concurrent.futures, pathlib, os, datetime, re
+from urllib.parse import urlparse
+from urllib.request import urlopen
+
+ROOT = pathlib.Path(__file__).parent
+OUT = ROOT / 'public'
+OUT.mkdir(exist_ok=True)
+LIMIT = 300
+WORKERS = 16
+
+def clean(s):
+    return str(s).replace('\n', ' ').replace('\r', ' ').replace('"', "'")
+
+def valid(u):
+    return isinstance(u, str) and urlparse(u).scheme in ('http', 'https') and not any(x in u for x in '\r\n')
+
+def check(url):
+    if not valid(url): return False
+    try:
+        p = subprocess.run(['ffmpeg','-nostdin','-v','error','-rw_timeout','8000000','-i',url,'-map','0:v:0','-frames:v','2','-f','null','-'],capture_output=True,timeout=18)
+        return p.returncode == 0
+    except (OSError, subprocess.TimeoutExpired): return False
+
+def parse_m3u(text):
+    pending = None
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith('#EXTINF:'):
+            parts = re.split(r',(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)', line, maxsplit=1)
+            if len(parts) != 2:
+                pending = None
+                continue
             attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', parts[0]))
             name = parts[1].strip()
             pending = {'id': attrs.get('tvg-id') or name.casefold(), 'name': name, 'group': attrs.get('group-title') or 'Другие', 'logo': attrs.get('tvg-logo',''), 'urls': []}
